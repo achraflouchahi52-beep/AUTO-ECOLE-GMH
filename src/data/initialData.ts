@@ -1,0 +1,492 @@
+import {
+  FinanceEntry,
+  InstructorRecord,
+  ManagerAccount,
+  PERMISSIONS_LIST,
+  SessionSlot,
+  Trainee,
+  VehicleRecord,
+} from '../types';
+
+export function buildSessions(completedCount: number, datesMap?: Record<number, string>): SessionSlot[] {
+  return Array.from({ length: 20 }, (_, i) => {
+    const num = i + 1;
+    const completed = num <= completedCount;
+    const defaultDate = num <= 5 ? '2026-05-31' : '2026-06-26';
+    return {
+      number: num,
+      completed,
+      date: completed ? datesMap?.[num] || defaultDate : undefined,
+    };
+  });
+}
+
+function makeQuickTrainee(params: {
+  id: string;
+  firstName: string;
+  lastName: string;
+  arabicName: string;
+  registrationDate: string;
+  cin: string;
+  licenseType: Trainee['licenseType'];
+  phone: string;
+  referenceWeb: string;
+  paid?: number;
+  price?: number;
+  theoryDone?: number;
+  practicalDone?: number;
+  examStatus?: Trainee['examStatus'];
+  examAppointment?: string;
+}): Trainee {
+  const price = params.price ?? 2500;
+  const paid = params.paid ?? 1000;
+  return {
+    id: params.id,
+    arabicName: params.arabicName,
+    latinName: `${params.firstName} ${params.lastName}`,
+    firstName: params.firstName,
+    lastName: params.lastName,
+    avatar: '',
+    cin: params.cin,
+    phone: params.phone,
+    licenseType: params.licenseType,
+    registrationDate: params.registrationDate,
+    birthDate: '12/04/2001',
+    birthPlace: 'طانطان',
+    referenceWeb: params.referenceWeb,
+    theoryInstructor: 'محمد لامين - 5421',
+    practicalInstructor: 'محمد لامين - 5421',
+    examCenter: 'طانطان',
+    examCenterType: 'كامل',
+    vehiclePlate: '5454-H-55',
+    licensePrice: price,
+    examStatus: params.examStatus ?? 'in_training',
+    examAppointment: params.examAppointment ?? 'قيد البرمجة',
+    active: true,
+    payments:
+      paid > 0
+        ? [
+            {
+              id: `pay-${params.id}-1`,
+              amount: paid,
+              date: params.registrationDate,
+              method: 'نقدي',
+              receiptNumber: `REC-2026-${params.referenceWeb}`,
+              note: 'دفعة عند التسجيل',
+            },
+          ]
+        : [],
+    archive: [
+      {
+        id: `arc-${params.id}-1`,
+        name: `عقد_${params.firstName}_${params.lastName}.pdf`,
+        timestamp: `${params.registrationDate} 10:20:00`,
+        type: 'pdf',
+        docKind: 'contract',
+        size: '490 KB',
+      },
+    ],
+    theorySessions: buildSessions(params.theoryDone ?? 6),
+    practicalSessions: buildSessions(params.practicalDone ?? 4),
+    trackingLogs: [
+      {
+        id: `log-${params.id}-1`,
+        date: `${params.registrationDate} 10:00`,
+        title: 'فتح ملف المتدرب',
+        description: `تسجيل المتدرب ${params.arabicName} لنيل رخصة السياقة صنف ${params.licenseType}.`,
+        type: 'info',
+      },
+    ],
+  };
+}
+
+export const INITIAL_TRAINEES: Trainee[] = [
+  {
+    id: 'tr-youssef',
+    arabicName: 'يوسف لكويدسي',
+    latinName: 'youssef lakouidssi',
+    firstName: 'Youssef',
+    lastName: 'LAKOUIDSSI',
+    avatar: '/images/trainee-youssef.jpg',
+    cin: 'JF636012',
+    phone: '0697409024',
+    licenseType: 'D',
+    registrationDate: '2026-05-31',
+    birthDate: '19/10/2000',
+    birthPlace: 'العيون',
+    referenceWeb: '1843',
+    theoryInstructor: 'محمد لامين - 5421',
+    practicalInstructor: 'محمد لامين - 5421',
+    examCenter: 'العيون',
+    examCenterType: 'نصف',
+    vehiclePlate: '5454-H-55',
+    licensePrice: 4000,
+    examStatus: 'waiting_appointment',
+    examAppointment: '27/08/2026 - 09:00',
+    active: true,
+    payments: [
+      {
+        id: 'pay-1',
+        amount: 400,
+        date: '2026-05-31',
+        method: 'نقدي',
+        receiptNumber: 'REC-2026-0141',
+        note: 'دفعة أولى عند التسجيل',
+      },
+      {
+        id: 'pay-2',
+        amount: 650,
+        date: '2026-05-31',
+        method: 'نقدي',
+        receiptNumber: 'REC-2026-0142',
+        note: 'استكمال واجبات الملف الطبي والمرجع',
+      },
+      {
+        id: 'pay-3',
+        amount: 300,
+        date: '2026-05-31',
+        method: 'نقدي',
+        receiptNumber: 'REC-2026-0143',
+        note: 'دفعة حصص التكوين النظري',
+      },
+      {
+        id: 'pay-4',
+        amount: 300,
+        date: '2026-05-31',
+        method: 'نقدي',
+        receiptNumber: 'REC-2026-0144',
+        note: 'دفعة حصص التكوين التطبيقي',
+      },
+      {
+        id: 'pay-5',
+        amount: 500,
+        date: '2026-06-18',
+        method: 'نقدي',
+        receiptNumber: 'REC-2026-0189',
+        note: 'دفعة مرحلية خامسة',
+      },
+    ],
+    archive: [
+      {
+        id: 'arc-1',
+        name: 'صورة_يوسف_لكويدسي.jpg',
+        timestamp: '2026-06-27 00:31:52',
+        type: 'image',
+        url: '/images/trainee-youssef.jpg',
+        docKind: 'photo',
+        size: '245 KB',
+      },
+      {
+        id: 'arc-2',
+        name: 'بطاقة_يوسف_لكويدسي_20260531.pdf',
+        timestamp: '2026-05-31 16:03:33',
+        type: 'pdf',
+        docKind: 'card',
+        size: '412 KB',
+      },
+      {
+        id: 'arc-3',
+        name: '170711021205.jpg',
+        timestamp: '2026-05-31 14:52:35',
+        type: 'image',
+        url: '/images/doc-exam-photo.jpg',
+        docKind: 'other',
+        size: '1.1 MB',
+      },
+      {
+        id: 'arc-4',
+        name: 'عقد_يوسف_لكويدسي_20260531.pdf',
+        timestamp: '2026-05-31 14:50:31',
+        type: 'pdf',
+        docKind: 'contract',
+        size: '538 KB',
+      },
+    ],
+    theorySessions: buildSessions(11),
+    practicalSessions: buildSessions(11),
+    trackingLogs: [
+      {
+        id: 'log-1',
+        date: '2026-05-31 14:40',
+        title: 'تسجيل ملف المتدرب',
+        description: 'تم فتح الملف الإلكتروني لرخصة السياقة صنف D وتخصيص رقم المرجع 1843.',
+        type: 'info',
+      },
+      {
+        id: 'log-2',
+        date: '2026-05-31 14:50',
+        title: 'توقيع عقد التكوين',
+        description: 'تم استخراج وأرشفة عقد التكوين الرسمي بمبلغ 4000.00 درهم.',
+        type: 'document',
+      },
+      {
+        id: 'log-3',
+        date: '2026-06-18 11:15',
+        title: 'تحصيل دفعة مالية (500.00 DH)',
+        description: 'بلغ مجموع الدفعات المؤداة 2150.00 درهم بنسبة 53.8% من قيمة الرخصة.',
+        type: 'payment',
+      },
+      {
+        id: 'log-4',
+        date: '2026-06-26 17:30',
+        title: 'تقدم التكوين (11 حصة نظرية / 11 حصة تطبيقية)',
+        description: 'مواظبة ممتازة مع المدرب محمد لامين - 5421 على المركبة 5454-H-55.',
+        type: 'session',
+      },
+      {
+        id: 'log-5',
+        date: '2026-06-27 09:00',
+        title: 'تحديد موعد الامتحان',
+        description: 'حالة الملف: ينتظر موعد — التاريخ المبرمج 27/08/2026 على الساعة 09:00 بمركز العيون.',
+        type: 'exam',
+      },
+    ],
+  },
+  makeQuickTrainee({
+    id: 'tr-hicham',
+    firstName: 'Hicham',
+    lastName: 'Okachi',
+    arabicName: 'هشام عكاشي',
+    registrationDate: '2026-10-11',
+    cin: 'QA169239',
+    licenseType: 'B',
+    phone: '0661482910',
+    referenceWeb: '2041',
+    paid: 1200,
+    theoryDone: 8,
+    practicalDone: 5,
+  }),
+  makeQuickTrainee({
+    id: 'tr-ayyoub',
+    firstName: 'AYYOUB',
+    lastName: 'TAMIME',
+    arabicName: 'أيوب تميم',
+    registrationDate: '2026-10-10',
+    cin: 'JT107870',
+    licenseType: 'B',
+    phone: '0654812033',
+    referenceWeb: '2038',
+    paid: 1500,
+    theoryDone: 12,
+    practicalDone: 9,
+  }),
+  makeQuickTrainee({
+    id: 'tr-omar',
+    firstName: 'OMAR',
+    lastName: 'ICHAHANE',
+    arabicName: 'عمر إشحان',
+    registrationDate: '2026-10-10',
+    cin: 'EB125167',
+    licenseType: 'B',
+    phone: '0678234190',
+    referenceWeb: '2036',
+    paid: 800,
+    theoryDone: 5,
+    practicalDone: 2,
+  }),
+  makeQuickTrainee({
+    id: 'tr-rajae',
+    firstName: 'RAJAE',
+    lastName: 'EZZINE',
+    arabicName: 'رجاء الزين',
+    registrationDate: '2026-10-09',
+    cin: 'JF62952',
+    licenseType: 'B',
+    phone: '0668941205',
+    referenceWeb: '2031',
+    paid: 2000,
+    theoryDone: 18,
+    practicalDone: 14,
+    examStatus: 'theory_passed',
+    examAppointment: 'الخميس - 09:30',
+  }),
+  makeQuickTrainee({
+    id: 'tr-soukaina',
+    firstName: 'SOUKAINA',
+    lastName: 'HASSINI',
+    arabicName: 'سكينة حسيني',
+    registrationDate: '2026-10-04',
+    cin: 'JF60028',
+    licenseType: 'B',
+    phone: '0662391408',
+    referenceWeb: '2024',
+    paid: 1000,
+    theoryDone: 10,
+    practicalDone: 6,
+  }),
+  makeQuickTrainee({
+    id: 'tr-yassir',
+    firstName: 'YASSIR',
+    lastName: 'AGUENAOU',
+    arabicName: 'ياسر أكناو',
+    registrationDate: '2026-10-04',
+    cin: 'AA94108',
+    licenseType: 'B',
+    phone: '0651209874',
+    referenceWeb: '2022',
+    paid: 1800,
+    theoryDone: 15,
+    practicalDone: 11,
+  }),
+  makeQuickTrainee({
+    id: 'tr-yasine',
+    firstName: 'YASINE',
+    lastName: 'MAHA',
+    arabicName: 'ياسين ماحا',
+    registrationDate: '2026-10-04',
+    cin: 'N468745',
+    licenseType: 'B',
+    phone: '0642198301',
+    referenceWeb: '2020',
+    paid: 2500,
+    theoryDone: 20,
+    practicalDone: 20,
+    examStatus: 'passed',
+  }),
+  makeQuickTrainee({
+    id: 'tr-khadija',
+    firstName: 'Khadija',
+    lastName: 'Barag',
+    arabicName: 'خديجة بارك',
+    registrationDate: '2026-10-04',
+    cin: 'JF46395',
+    licenseType: 'B',
+    phone: '0669874123',
+    referenceWeb: '2018',
+    paid: 1500,
+    theoryDone: 14,
+    practicalDone: 10,
+  }),
+  makeQuickTrainee({
+    id: 'tr-bouchra',
+    firstName: 'Bouchra',
+    lastName: 'Ahmidat',
+    arabicName: 'بشرى احميدات',
+    registrationDate: '2026-08-27',
+    cin: 'JF54926',
+    licenseType: 'B',
+    phone: '0671239845',
+    referenceWeb: '1988',
+    paid: 2500,
+    theoryDone: 20,
+    practicalDone: 19,
+    examStatus: 'waiting_appointment',
+    examAppointment: 'الجمعة - 10:00',
+  }),
+];
+
+export const INITIAL_MANAGERS: ManagerAccount[] = [
+  {
+    id: 'mgr-admin',
+    username: 'admin',
+    password: 'admin',
+    active: true,
+    isSuperAdmin: true,
+    permissions: PERMISSIONS_LIST.map((p) => p.key),
+  },
+  {
+    id: 'mgr-khok',
+    username: 'khok',
+    password: '1234',
+    active: true,
+    isSuperAdmin: false,
+    permissions: ['edit_trainee', 'add_finance', 'add_payment'],
+  },
+];
+
+export const INITIAL_VEHICLES: VehicleRecord[] = [
+  {
+    id: 'veh-1',
+    plate: '5454-H-55',
+    brand: 'Dacia',
+    model: 'Sandero Stepway 2024',
+    category: 'B',
+    insuranceExpiry: '2026-12-31',
+    inspectionExpiry: '2026-11-15',
+    status: 'نشطة',
+  },
+  {
+    id: 'veh-2',
+    plate: '2189-B-55',
+    brand: 'Renault',
+    model: 'Clio 5',
+    category: 'B',
+    insuranceExpiry: '2026-10-20',
+    inspectionExpiry: '2026-09-30',
+    status: 'نشطة',
+  },
+  {
+    id: 'veh-3',
+    plate: '8812-H-55',
+    brand: 'Mercedes-Benz',
+    model: 'Atego Bus',
+    category: 'D',
+    insuranceExpiry: '2027-02-10',
+    inspectionExpiry: '2026-12-01',
+    status: 'نشطة',
+  },
+];
+
+export const INITIAL_INSTRUCTORS: InstructorRecord[] = [
+  {
+    id: 'inst-1',
+    name: 'محمد لامين',
+    badgeNumber: '5421',
+    phone: '0661892340',
+    specialty: 'نظري وتطبيقي',
+    categories: ['B', 'C', 'D'],
+    active: true,
+  },
+  {
+    id: 'inst-2',
+    name: 'علي لكويدسي',
+    badgeNumber: '3108',
+    phone: '0528765739',
+    specialty: 'نظري وتطبيقي',
+    categories: ['A', 'A1', 'B', 'D'],
+    active: true,
+  },
+  {
+    id: 'inst-3',
+    name: 'رشيد البقالي',
+    badgeNumber: '4892',
+    phone: '0662945110',
+    specialty: 'تطبيقي',
+    categories: ['B'],
+    active: true,
+  },
+];
+
+export const INITIAL_FINANCE_ENTRIES: FinanceEntry[] = [
+  {
+    id: 'fin-1',
+    type: 'expense',
+    title: 'تعبئة الوقود — مركبة 5454-H-55',
+    category: 'وقود وصيانة',
+    amount: 350,
+    date: '2026-10-10',
+    method: 'نقدي',
+    note: 'محطة إفريقيا طانطان',
+    addedBy: 'admin',
+  },
+  {
+    id: 'fin-2',
+    type: 'expense',
+    title: 'واجب الكراء الشهري للمقر',
+    category: 'كراء وفواتير',
+    amount: 2500,
+    date: '2026-10-01',
+    method: 'تحويل بنكي',
+    addedBy: 'admin',
+  },
+  {
+    id: 'fin-3',
+    type: 'income',
+    title: 'حصص سياقة إضافية (ساعتان)',
+    category: 'حصص إضافية',
+    amount: 200,
+    date: '2026-10-11',
+    method: 'نقدي',
+    addedBy: 'khok',
+  },
+];
